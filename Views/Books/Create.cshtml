@@ -1,0 +1,61 @@
+﻿@model LibraryManagementSystem.Models.Book
+@{
+    ViewData["Title"] = "Ajouter un Livre";
+}
+
+@section Styles {
+    <style>
+        .form-card { background: linear-gradient(180deg, rgba(255,255,255,0.98), rgba(255,250,240,0.98)); border-radius: 12px; padding: 2rem; box-shadow: 0 12px 30px rgba(75,46,46,0.08); }
+        label.form-label { font-weight:600; color:#4b3333; }
+    </style>
+}
+
+<div class="page-header" style="background: linear-gradient(135deg,#fff1e6 0%,#ffe6cc 40%,#ffd9b3 100%); padding:2rem; margin-bottom:1.25rem; border-radius:8px; text-align:center;">
+    @await Html.PartialAsync("~/Views/Shared/_PageHeaderContent.cshtml")
+</div>
+
+<div class="form-card">
+    <form asp-action="Create" method="post">
+        <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+        <div class="mb-3">
+            <label asp-for="Title" class="form-label"></label>
+            <input asp-for="Title" class="form-control" />
+            <span asp-validation-for="Title" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="AuthorId" class="form-label">Auteur</label>
+            <select asp-for="AuthorId" class="form-control" asp-items="@(new SelectList(ViewBag.Authors, "Id", "FullName"))">
+                <option value="">-- Sélectionner un auteur --</option>
+            </select>
+            <span asp-validation-for="AuthorId" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Genre" class="form-label">Genre</label>
+            <input asp-for="Genre" class="form-control" />
+            <span asp-validation-for="Genre" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Language" class="form-label">Language</label>
+            <input asp-for="Language" class="form-control" />
+            <span asp-validation-for="Language" class="text-danger"></span>
+        </div>
+
+        <div class="mb-3 form-check">
+            <input asp-for="IsAvailable" class="form-check-input" />
+            <label asp-for="IsAvailable" class="form-check-label">Disponible</label>
+        </div>
+
+        <div style="display:flex; gap:0.5rem;">
+            <button type="submit" class="btn btn-success">Enregistrer</button>
+            <a asp-action="Index" class="btn btn-secondary">Annuler</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

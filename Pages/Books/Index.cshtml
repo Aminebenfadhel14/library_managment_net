@@ -1,0 +1,85 @@
+@page
+@model LibraryManagementSystem.Pages.Books.IndexModel
+@{
+    ViewData["Title"] = "Books Catalog";
+}
+
+@section Styles {
+    <style>
+        .filter-section { background: rgba(91,58,58,0.04); padding: 1.5rem; border-radius: 8px; margin-bottom: 2rem; }
+        .book-card { background: linear-gradient(180deg, rgba(255,255,255,0.95), rgba(255,250,240,0.95)); border-radius: 10px; box-shadow: 0 4px 12px rgba(75,46,46,0.08); padding: 1.25rem; margin-bottom: 1rem; border-left: 4px solid #d4a574; }
+        .book-title { color: #5b3a3a; font-weight: 700; font-size: 1.2rem; margin: 0 0 0.5rem 0; }
+        .book-author { color: #6b4b4b; font-size: 0.95rem; margin: 0.25rem 0; }
+        .book-meta { display: flex; gap: 1rem; margin-top: 0.5rem; flex-wrap: wrap; }
+        .badge-genre { background: #f5deb3; color: #5b3a3a; padding: 0.25rem 0.75rem; border-radius: 12px; font-size: 0.85rem; }
+        .badge-lang { background: #ffe4c4; color: #5b3a3a; padding: 0.25rem 0.75rem; border-radius: 12px; font-size: 0.85rem; }
+        .availability { font-weight: 600; color: #7cb342; }
+        .btn-warm { background: #d4a574; color: white; border: none; }
+        .btn-warm:hover { background: #c49468; color: white; }
+    </style>
+}
+
+<div class="page-header" style="background: linear-gradient(135deg,#fff1e6 0%,#ffe6cc 40%,#ffd9b3 100%); padding:2rem; margin-bottom:1.5rem; border-radius:8px; text-align:center;">
+    @await Html.PartialAsync("~/Views/Shared/_PageHeaderContent.cshtml")
+</div>
+
+@if (User.IsInRole("Admin"))
+{
+    <a href="/Books/Create" class="btn btn-warm mb-3">+ Add New Book</a>
+}
+
+<div class="filter-section">
+    <h5 style="color:#5b3a3a; margin-top:0;">Filter by Genre</h5>
+    <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+        <a href="/Books" class="btn btn-sm btn-outline-dark">All</a>
+        <a href="/Books?genre=Action" class="btn btn-sm btn-outline-dark">Action</a>
+        <a href="/Books?genre=Romantic" class="btn btn-sm btn-outline-dark">Romantic</a>
+        <a href="/Books?genre=Fantasy" class="btn btn-sm btn-outline-dark">Fantasy</a>
+        <a href="/Books?genre=Sci-Fi" class="btn btn-sm btn-outline-dark">Sci-Fi</a>
+        <a href="/Books?genre=Religious" class="btn btn-sm btn-outline-dark">Religious</a>
+        <a href="/Books?genre=Science" class="btn btn-sm btn-outline-dark">Science</a>
+        <a href="/Books?genre=Physics" class="btn btn-sm btn-outline-dark">Physics</a>
+        <a href="/Books?genre=Literature" class="btn btn-sm btn-outline-dark">Literature</a>
+    </div>
+</div>
+
+@if (!Model.Books.Any())
+{
+    <div class="alert alert-info">No books found. Try a different filter!</div>
+}
+else
+{
+    @foreach (var book in Model.Books)
+    {
+        <div class="book-card">
+            <h3 class="book-title">@book.Title</h3>
+            <p class="book-author">by <strong>@book.Author?.FullName</strong></p>
+            <div class="book-meta">
+                @if (!string.IsNullOrEmpty(book.Genre))
+                {
+                    <span class="badge-genre">@book.Genre</span>
+                }
+                @if (!string.IsNullOrEmpty(book.Language))
+                {
+                    <span class="badge-lang">?? @book.Language</span>
+                }
+                <span class="availability">@(book.IsAvailable ? "? Available" : "? Unavailable")</span>
+            </div>
+            <div style="margin-top:1rem; display:flex; gap:0.5rem; flex-wrap:wrap;">
+                @if (User.IsInRole("Admin"))
+                {
+                    <a href="/Books/Edit/@book.Id" class="btn btn-warning btn-sm">Edit</a>
+                    <a href="/Books/Delete/@book.Id" class="btn btn-danger btn-sm">Delete</a>
+                }
+                @if (book.IsAvailable)
+                {
+                    <a href="/Loans/Create" class="btn btn-warm btn-sm">Borrow</a>
+                }
+            </div>
+        </div>
+    }
+}
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

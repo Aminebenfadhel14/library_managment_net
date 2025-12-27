@@ -1,0 +1,80 @@
+﻿@model LibraryManagementSystem.Models.Loan
+@{
+    ViewData["Title"] = "Create Loan";
+}
+
+@section Styles {
+    <style>
+        .form-card { background: linear-gradient(180deg, rgba(255,255,255,0.98), rgba(255,250,240,0.98)); border-radius: 12px; padding: 2.5rem; box-shadow: 0 16px 40px rgba(75,46,46,0.08); }
+        .form-label { font-weight:700; color:#5b3a3a; }
+        .small-note { color:#6b4b4b; font-size:1rem; margin-bottom:1rem; }
+        .btn-warm { background: #d4a574; color: white; border: none; padding: .6rem 1rem; }
+        .btn-warm:hover { background: #c49468; }
+        .page-intro { font-size:1.05rem; color:#6b4b4b; margin-bottom:1.25rem; }
+        .card-actions { display:flex; gap:0.5rem; align-items:center; }
+    </style>
+}
+
+<div class="page-header" style="background: linear-gradient(135deg,#fff1e6 0%,#ffe6cc 40%,#ffd9b3 100%); padding:2rem; margin-bottom:1.25rem; border-radius:8px; text-align:center;">
+    @await Html.PartialAsync("~/Views/Shared/_PageHeaderContent.cshtml")
+</div>
+
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-lg-8 col-md-10">
+            <div class="form-card">
+                <p class="page-intro">Create a new loan by selecting a book and optionally entering the borrower. If left blank, the system will assign the current user when processing the loan.</p>
+
+                <form asp-action="Create" method="post" class="needs-validation" novalidate>
+                    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+
+                    <div class="mb-3">
+                        <label asp-for="BookId" class="form-label">Book</label>
+                        <select asp-for="BookId" asp-items="ViewBag.Books" class="form-select form-control-lg" required>
+                            <option value="">-- Select a book --</option>
+                        </select>
+                        <span asp-validation-for="BookId" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="UserId" class="form-label">User (optional)</label>
+                        <input asp-for="UserId" class="form-control form-control-lg" placeholder="Leave empty to use current user" />
+                        <span asp-validation-for="UserId" class="text-danger"></span>
+                    </div>
+
+                    <div class="mb-4">
+                        <label asp-for="ReturnDate" class="form-label">Return date (optional)</label>
+                        <input asp-for="ReturnDate" type="date" class="form-control form-control-lg" />
+                        <span asp-validation-for="ReturnDate" class="text-danger"></span>
+                    </div>
+
+                    <div class="card-actions">
+                        <button type="submit" class="btn btn-warm">Save Loan</button>
+                        <a href="/Loans" class="btn btn-outline-secondary">Cancel</a>
+                        <a href="/Books" class="btn btn-outline-dark ms-auto">Browse Books</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        (function () {
+            'use strict'
+            var forms = document.querySelectorAll('.needs-validation')
+            Array.prototype.slice.call(forms)
+                .forEach(function (form) {
+                    form.addEventListener('submit', function (event) {
+                        if (!form.checkValidity()) {
+                            event.preventDefault()
+                            event.stopPropagation()
+                        }
+                        form.classList.add('was-validated')
+                    }, false)
+                })
+        })()
+    </script>
+}

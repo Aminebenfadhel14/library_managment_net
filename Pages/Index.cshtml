@@ -1,0 +1,98 @@
+﻿@page
+@model LibraryManagementSystem.Pages.IndexModel
+@{
+    Layout = "_Layout";
+    ViewData["Title"] = "Welcome";
+}
+
+<style>
+    .hero {
+        min-height: 68vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 3rem 1rem;
+        background: linear-gradient(135deg, #fff1e6 0%, #ffe6cc 40%, #ffd9b3 100%);
+        color: #3b2f2f;
+    }
+    .card-warm {
+        background: linear-gradient(180deg, rgba(255,255,255,0.9), rgba(255,250,240,0.9));
+        border-radius: 14px;
+        box-shadow: 0 10px 30px rgba(75,46,46,0.12);
+        padding: 2.25rem;
+        max-width: 920px;
+        width: 100%;
+        text-align: center;
+    }
+    .brand {
+        font-family: "Georgia", serif;
+        font-weight: 700;
+        font-size: 2.4rem;
+        color: #5b3a3a;
+        margin-bottom: .25rem;
+    }
+    .subtitle {
+        color: #6b4b4b;
+        margin-bottom: 1.5rem;
+    }
+    .cta-row { margin-top: 1rem; display:flex; gap:1rem; justify-content:center; flex-wrap:wrap; }
+    .cta-row .btn { min-width:160px; padding: .75rem 1rem; border-radius:8px; font-weight:600; }
+    .secondary {
+        background: linear-gradient(180deg,#fff7f0,#fff3e6);
+        color:#5b3a3a;
+        border:1px solid rgba(91,58,58,0.06);
+    }
+    .nav-cards { display:flex; gap:1rem; justify-content:center; margin-top:1.25rem; flex-wrap:wrap; }
+    .nav-card {
+        background: rgba(91,58,58,0.04);
+        padding: 0.9rem 1rem;
+        border-radius:10px;
+        min-width:180px;
+        box-shadow: 0 6px 18px rgba(75,46,46,0.04);
+    }
+    .nav-card h5 { margin:0 0 .25rem 0; color:#4b3333; }
+    .small-note { color:#7a5a5a; margin-top:.85rem; font-size:.95rem; }
+    @@media (max-width:576px) {
+        .brand { font-size:1.8rem; }
+    }
+</style>
+
+<section class="hero">
+    <div class="card-warm">
+        <div class="brand">Welcome to <span style="color:#8b5e3c">BiblioNet</span>!</div>
+        <div class="subtitle">A warm nostalgic place for managing books, authors and loans.</div>
+
+        <div class="cta-row">
+            @if (!User.Identity.IsAuthenticated)
+            {
+                <a class="btn btn-primary" asp-area="Identity" asp-page="/Account/Login">Login</a>
+                <a class="btn secondary" asp-area="Identity" asp-page="/Account/Register">Register</a>
+            }
+            else
+            {
+                <a class="btn btn-success" asp-area="Identity" asp-page="/Account/Manage/Index">My Account</a>
+                <form asp-area="Identity" asp-page="/Account/Logout" method="post" style="display:inline;">
+                    <button type="submit" class="btn secondary">Logout</button>
+                </form>
+            }
+            <a class="btn btn-outline-dark" href="/Books">Browse Books</a>
+            <a class="btn btn-outline-dark" href="/Authors">Browse Authors</a>
+            <a class="btn btn-outline-dark" href="/Loans">Loans</a>
+        </div>
+
+        <div class="nav-cards" aria-hidden="true">
+            <div class="nav-card">
+                <h5>Catalog</h5>
+                <div class="small-note">Find books, check availability and details.</div>
+            </div>
+            <div class="nav-card">
+                <h5>Authors</h5>
+                <div class="small-note">Manage author entries and their works.</div>
+            </div>
+            <div class="nav-card">
+                <h5>Loans</h5>
+                <div class="small-note">Create loans, process returns and track history.</div>
+            </div>
+        </div>
+    </div>
+</section>

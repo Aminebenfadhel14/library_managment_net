@@ -1,0 +1,61 @@
+﻿@model IEnumerable<LibraryManagementSystem.Models.Loan>
+@using System.Security.Claims
+@{
+    ViewData["Title"] = "Loans Management";
+}
+
+@section Styles {
+    <style>
+        .loan-card { background: linear-gradient(180deg, rgba(255,255,255,0.95), rgba(255,250,240,0.95)); border-radius: 10px; box-shadow: 0 4px 12px rgba(75,46,46,0.08); padding: 1.5rem; margin-bottom: 1rem; border-left: 4px solid #d4a574; }
+        .page-header { text-align:center; }
+    </style>
+}
+
+<div class="page-header" style="background: linear-gradient(135deg,#fff1e6 0%,#ffe6cc 40%,#ffd9b3 100%); padding:2rem; margin-bottom:1.25rem; border-radius:8px;">
+    @await Html.PartialAsync("~/Views/Shared/_PageHeaderContent.cshtml")
+</div>
+
+@if (User.Identity.IsAuthenticated)
+{
+    <a asp-action="Create" class="btn btn-warm mb-3">+ New Loan</a>
+}
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">No loans found. Start borrowing books!</div>
+}
+else
+{
+    @foreach (var loan in Model)
+    {
+        <div class="loan-card">
+            <h3 class="book-title" style="color:#5b3a3a; font-weight:700; font-size:1.2rem; margin:0;">@loan.Book?.Title</h3>
+            <p style="color:#6b4b4b; margin:0.5rem 0;"><strong>Borrower:</strong> @loan.UserId</p>
+            <p style="color:#6b4b4b; margin:0.5rem 0;"><strong>Loan Date:</strong> @loan.LoanDate.ToString("dd MMM yyyy")</p>
+            @if (loan.ReturnDate.HasValue)
+            {
+                <p style="color:#6b4b4b; margin:0.5rem 0;"><strong>Return Date:</strong> <span class="status-returned">✓ @loan.ReturnDate.Value.ToString("dd MMM yyyy")</span></p>
+            }
+            else
+            {
+                <p style="color:#6b4b4b; margin:0.5rem 0;"><strong>Status:</strong> <span class="status-active">⏳ Currently Borrowed</span></p>
+            }
+            <div style="margin-top:1rem; display:flex; gap:0.5rem; flex-wrap:wrap;">
+                @if (!loan.ReturnDate.HasValue)
+                {
+                    var currentUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+                    if (User.IsInRole("Admin") || loan.UserId == currentUserId)
+                    {
+                        <a asp-action="Return" asp-route-id="@loan.Id" class="btn btn-success btn-sm">Mark as Returned</a>
+                    }
+                }
+
+                @if (User.IsInRole("Admin"))
+                {
+                    <a asp-action="Edit" asp-route-id="@loan.Id" class="btn btn-warning btn-sm">Edit</a>
+                    <a asp-action="Delete" asp-route-id="@loan.Id" class="btn btn-danger btn-sm">Delete</a>
+                }
+            </div>
+        </div>
+    }
+}

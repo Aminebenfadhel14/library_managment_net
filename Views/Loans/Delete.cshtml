@@ -1,0 +1,19 @@
+﻿@model LibraryManagementSystem.Models.Loan
+@{
+    ViewData["Title"] = "Delete Loan";
+}
+
+<div class="page-header" style="background: linear-gradient(135deg,#fff1e6 0%,#ffe6cc 40%,#ffd9b3 100%); padding:2rem; margin-bottom:1.25rem; border-radius:8px; text-align:center;">
+    @await Html.PartialAsync("~/Views/Shared/_PageHeaderContent.cshtml")
+</div>
+
+<div class="form-card" style="background: linear-gradient(180deg, rgba(255,255,255,0.98), rgba(255,250,240,0.98)); border-radius: 12px; padding: 2rem; box-shadow: 0 12px 30px rgba(75,46,46,0.08);">
+    <p>Voulez-vous vraiment supprimer l'emprunt du livre "<strong>@Model.Book?.Title</strong>" ?</p>
+    <form asp-action="Delete" method="post">
+        <input type="hidden" asp-for="Id" />
+        <div style="display:flex; gap:0.5rem;">
+            <button type="submit" class="btn btn-danger">Supprimer</button>
+            <a asp-action="Index" class="btn btn-secondary">Annuler</a>
+        </div>
+    </form>
+</div>

@@ -4,21 +4,43 @@ using Microsoft.EntityFrameworkCore;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using System;
+using System.Linq;
 
 namespace LibraryManagementSystem.Repositories
 {
     public class LoanRepository : ILoanRepository
     {
         private readonly LibraryContext _context;
-        public LoanRepository(LibraryContext context) { _context = context; }
+        private readonly IReservationRepository _reservationRepo;
+        public LoanRepository(LibraryContext context, IReservationRepository reservationRepo) 
+        { 
+            _context = context;
+            _reservationRepo = reservationRepo;
+        }
 
         public async Task AddLoanAsync(Loan loan)
         {
+            // Set due date (14 days from loan date)
+            if (loan.DueDate == default(DateTime))
+            {
+                loan.DueDate = loan.LoanDate.AddDays(14);
+            }
+
             // Mark book unavailable when loan created
             var book = await _context.Books.FindAsync(loan.BookId);
             if (book != null)
             {
                 book.IsAvailable = false;
+            }
+
+            // If loan comes from reservation, mark reservation as completed
+            if (loan.ReservationId.HasValue)
+            {
+                var reservation = await _context.Reservations.FindAsync(loan.ReservationId.Value);
+                if (reservation != null)
+                {
+                    reservation.Status = ReservationStatus.Completed;
+                }
             }
 
             _context.Loans.Add(loan);
@@ -62,7 +84,7 @@ namespace LibraryManagementSystem.Repositories
 
             _context.Loans.Update(loan);
 
-            // If ReturnDate now set (and wasn't before), mark book available
+            // If ReturnDate now set (and wasn't before), mark book available and process reservations
             if (loan.ReturnDate.HasValue && (existing == null || !existing.ReturnDate.HasValue))
             {
                 var book = await _context.Books.FindAsync(loan.BookId);
@@ -70,6 +92,9 @@ namespace LibraryManagementSystem.Repositories
                 {
                     book.IsAvailable = true;
                 }
+                
+                // Process reservation queue for this book
+                await _reservationRepo.ProcessReservationQueueAsync(loan.BookId);
             }
 
             await _context.SaveChangesAsync();

@@ -8,12 +8,12 @@ namespace LibraryManagementSystem.Models
         public int Id { get; set; }
 
         [Required, StringLength(100)]
-        public string FullName { get; set; }
+        public string FullName { get; set; } = string.Empty;
 
         [StringLength(50)]
-        public string Country { get; set; } // Country of origin
+        public string? Country { get; set; } // Country of origin
 
         // Navigation property
-        public ICollection<Book> Books { get; set; }
+        public ICollection<Book> Books { get; set; } = new List<Book>();
     }
 }

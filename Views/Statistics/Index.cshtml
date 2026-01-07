@@ -1,0 +1,241 @@
+@model IEnumerable<LibraryManagementSystem.Models.Loan>
+@using System
+@{
+    ViewData["Title"] = "Admin Statistics";
+    var totalLoans = (int)ViewBag.TotalLoans;
+    var activeLoans = (int)ViewBag.ActiveLoans;
+    var returnedLoans = (int)ViewBag.ReturnedLoans;
+    var totalAmount = (decimal)ViewBag.TotalAmount;
+    var totalCollected = (decimal)ViewBag.TotalCollected;
+    var pendingAmount = (decimal)ViewBag.PendingAmount;
+}
+
+@section Styles {
+    <style>
+        .stats-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 16px;
+            padding: 2rem;
+            color: white;
+            box-shadow: 0 8px 24px rgba(102, 126, 234, 0.3);
+            transition: transform 0.3s ease;
+        }
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+        .stat-card.success {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+        }
+        .stat-card.warning {
+            background: linear-gradient(135deg, #ffc107 0%, #ff9800 100%);
+        }
+        .stat-card.danger {
+            background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+        }
+        .stat-card.info {
+            background: linear-gradient(135deg, #17a2b8 0%, #138496 100%);
+        }
+        .stat-icon {
+            font-size: 3rem;
+            margin-bottom: 0.5rem;
+        }
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin: 0.5rem 0;
+        }
+        .stat-label {
+            font-size: 1rem;
+            opacity: 0.9;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .loans-table-container {
+            background: white;
+            border-radius: 16px;
+            padding: 2rem;
+            box-shadow: 0 8px 24px rgba(75,46,46,0.1);
+            overflow-x: auto;
+        }
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .table thead {
+            background: linear-gradient(135deg, #5b3a3a 0%, #6b4b4b 100%);
+            color: white;
+        }
+        .table th {
+            padding: 1rem;
+            text-align: left;
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.85rem;
+            letter-spacing: 0.5px;
+        }
+        .table td {
+            padding: 1rem;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        .table tbody tr:hover {
+            background: rgba(212, 165, 116, 0.1);
+        }
+        .status-badge {
+            padding: 0.4rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            display: inline-block;
+        }
+        .status-active {
+            background: #d4edda;
+            color: #155724;
+        }
+        .status-returned {
+            background: #e2e3e5;
+            color: #383d41;
+        }
+        .amount-cell {
+            font-weight: 700;
+            color: #28a745;
+            font-size: 1.1rem;
+        }
+        .page-header {
+            background: linear-gradient(135deg, #fff1e6 0%, #ffe6cc 40%, #ffd9b3 100%);
+            padding: 2.5rem;
+            margin-bottom: 2rem;
+            border-radius: 16px;
+            text-align: center;
+            box-shadow: 0 8px 24px rgba(75,46,46,0.1);
+        }
+        .page-header h1 {
+            color: #5b3a3a;
+            font-weight: 700;
+            font-size: 2.5rem;
+            margin: 0 0 0.5rem 0;
+        }
+        .page-header p {
+            color: #6b4b4b;
+            font-size: 1.1rem;
+            margin: 0;
+        }
+        .caisse-card {
+            background: linear-gradient(135deg, #ffd700 0%, #ffed4e 100%);
+            border-radius: 16px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 8px 24px rgba(255, 215, 0, 0.3);
+            text-align: center;
+        }
+        .caisse-card h2 {
+            color: #856404;
+            font-weight: 700;
+            margin-bottom: 1rem;
+        }
+        .caisse-amount {
+            font-size: 3rem;
+            font-weight: 700;
+            color: #856404;
+            margin: 0.5rem 0;
+        }
+    </style>
+}
+
+<div class="page-header">
+    <h1>📊 Statistiques Administrateur</h1>
+    <p>Vue d'ensemble complète de la bibliothèque</p>
+</div>
+
+<div class="stats-container">
+    <div class="stat-card">
+        <div class="stat-icon">📚</div>
+        <div class="stat-value">@totalLoans</div>
+        <div class="stat-label">Total Emprunts</div>
+    </div>
+    <div class="stat-card success">
+        <div class="stat-icon">✅</div>
+        <div class="stat-value">@returnedLoans</div>
+        <div class="stat-label">Livres Retournés</div>
+    </div>
+    <div class="stat-card warning">
+        <div class="stat-icon">⏳</div>
+        <div class="stat-value">@activeLoans</div>
+        <div class="stat-label">Emprunts Actifs</div>
+    </div>
+    <div class="stat-card info">
+        <div class="stat-icon">💰</div>
+        <div class="stat-value">@totalAmount.ToString("F2")</div>
+        <div class="stat-label">TND Total</div>
+    </div>
+</div>
+
+<div class="caisse-card">
+    <h2>💰 Caisse de la Bibliothèque</h2>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 2rem; margin-top: 1.5rem;">
+        <div>
+            <div style="font-size: 0.9rem; color: #856404; margin-bottom: 0.5rem;">Total Collecté</div>
+            <div class="caisse-amount" style="color: #28a745;">@totalCollected.ToString("F2") TND</div>
+        </div>
+        <div>
+            <div style="font-size: 0.9rem; color: #856404; margin-bottom: 0.5rem;">En Attente</div>
+            <div class="caisse-amount" style="color: #ffc107;">@pendingAmount.ToString("F2") TND</div>
+        </div>
+        <div>
+            <div style="font-size: 0.9rem; color: #856404; margin-bottom: 0.5rem;">Montant Total</div>
+            <div class="caisse-amount">@totalAmount.ToString("F2") TND</div>
+        </div>
+    </div>
+</div>
+
+<div class="loans-table-container">
+    <h2 style="color: #5b3a3a; margin-bottom: 1.5rem; font-weight: 700;">📋 Détails des Emprunts</h2>
+    <table class="table">
+        <thead>
+            <tr>
+                <th>📖 Livre</th>
+                <th>✍️ Auteur</th>
+                <th>👤 Emprunteur</th>
+                <th>📅 Date Emprunt</th>
+                <th>⏰ Date Échéance</th>
+                <th>✅ Date Retour</th>
+                <th>💰 Montant</th>
+                <th>📊 Statut</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var loan in Model.OrderByDescending(l => l.LoanDate))
+            {
+                <tr>
+                    <td><strong>@(loan.Book?.Title ?? "Unknown")</strong></td>
+                    <td>@(loan.Book?.Author?.FullName ?? "Unknown")</td>
+                    <td>@(loan.User?.UserName ?? loan.UserId)</td>
+                    <td>@loan.LoanDate.ToString("dd/MM/yyyy")</td>
+                    <td>@loan.DueDate.ToString("dd/MM/yyyy")</td>
+                    <td>@(loan.ReturnDate.HasValue ? loan.ReturnDate.Value.ToString("dd/MM/yyyy") : "-")</td>
+                    <td class="amount-cell">@loan.Amount.ToString("F2") TND</td>
+                    <td>
+                        <span class="status-badge @(loan.ReturnDate.HasValue ? "status-returned" : "status-active")">
+                            @(loan.ReturnDate.HasValue ? "✅ Retourné" : "⏳ Actif")
+                        </span>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+<div style="text-align: center; margin-top: 2rem;">
+    <a href="/" class="btn btn-outline-primary">
+        <span style="margin-right: 0.5rem;">🏠</span>Retour à l'Accueil
+    </a>
+    <a href="/Loans" class="btn btn-warm">
+        <span style="margin-right: 0.5rem;">📚</span>Gérer les Emprunts
+    </a>
+</div>
+

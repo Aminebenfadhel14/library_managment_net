@@ -7,10 +7,19 @@
     @await Html.PartialAsync("~/Views/Shared/_PageHeaderContent.cshtml")
 </div>
 
-@if (User.IsInRole("Admin"))
-{
-    <a asp-action="Create" class="btn btn-warm mb-3">+ Add New Author</a>
-}
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
+    <div>
+        @if (User.IsInRole("Admin"))
+        {
+            <a asp-action="Create" class="btn btn-warm">+ Add New Author</a>
+        }
+    </div>
+    <div>
+        <a href="/" class="btn btn-outline-primary">
+            <span style="margin-right: 0.5rem;">🏠</span>Home
+        </a>
+    </div>
+</div>
 
 @if (!Model.Any())
 {

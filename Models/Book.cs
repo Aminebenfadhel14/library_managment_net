@@ -8,22 +8,23 @@ namespace LibraryManagementSystem.Models
         public int Id { get; set; }
 
         [Required, StringLength(150)]
-        public string Title { get; set; }
+        public string Title { get; set; } = string.Empty;
 
         public int AuthorId { get; set; }
 
         [ForeignKey("AuthorId")]
-        public Author Author { get; set; }
+        public Author? Author { get; set; }
 
         [StringLength(50)]
-        public string Genre { get; set; } // Action, Romantic, Fantasy, Sci-Fi, Religious, Science, Physics, Literature
+        public string? Genre { get; set; } // Action, Romantic, Fantasy, Sci-Fi, Religious, Science, Physics, Literature
 
         [StringLength(50)]
-        public string Language { get; set; } // English, French, Spanish, etc.
+        public string? Language { get; set; } // English, French, Spanish, etc.
 
         public bool IsAvailable { get; set; } = true;
 
-        public ICollection<Loan> Loans { get; set; }
+        public ICollection<Loan> Loans { get; set; } = new List<Loan>();
+        public ICollection<Reservation> Reservations { get; set; } = new List<Reservation>();
     }
 }
 

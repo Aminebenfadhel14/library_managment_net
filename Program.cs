@@ -28,6 +28,7 @@ builder.Services.ConfigureApplicationCookie(options =>
 builder.Services.AddScoped<IBookRepository, BookRepository>();
 builder.Services.AddScoped<IAuthorRepository, AuthorRepository>();
 builder.Services.AddScoped<ILoanRepository, LoanRepository>();
+builder.Services.AddScoped<IReservationRepository, ReservationRepository>();
 
 builder.Services.AddControllersWithViews();
 builder.Services.AddRazorPages();
@@ -42,21 +43,32 @@ using (var scope = app.Services.CreateScope())
     {
         var context = services.GetRequiredService<LibraryContext>();
 
-        if (app.Environment.IsDevelopment())
+        // Apply migrations instead of deleting database
+        try
         {
-            // In development, recreate the database so local schema matches the models
-            context.Database.EnsureDeleted();
-            context.Database.EnsureCreated();
+            // Check if database exists, if not create it
+            if (!context.Database.CanConnect())
+            {
+                context.Database.EnsureCreated();
+            }
+            else
+            {
+                // Apply migrations to update schema without losing data
+                context.Database.Migrate();
+            }
         }
-        else
+        catch
         {
+            // If migrations fail, try to ensure database exists
             try
             {
-                context.Database.Migrate();
+                context.Database.EnsureCreated();
             }
             catch
             {
-                context.Database.EnsureCreated();
+                // If all fails, log but don't crash
+                var logger = services.GetService<ILogger<Program>>();
+                logger?.LogWarning("Could not initialize database. Please check connection string.");
             }
         }
 
@@ -70,6 +82,29 @@ IF COL_LENGTH('Books','Genre') IS NULL
     ALTER TABLE Books ADD Genre NVARCHAR(50) NULL;
 IF COL_LENGTH('Books','Language') IS NULL
     ALTER TABLE Books ADD Language NVARCHAR(50) NULL;
+IF COL_LENGTH('Loans','DueDate') IS NULL
+    ALTER TABLE Loans ADD DueDate DATETIME2 NOT NULL DEFAULT DATEADD(day, 14, GETDATE());
+IF COL_LENGTH('Loans','ReservationId') IS NULL
+    ALTER TABLE Loans ADD ReservationId INT NULL;
+IF COL_LENGTH('Loans','Amount') IS NULL
+    ALTER TABLE Loans ADD Amount DECIMAL(10,2) NOT NULL DEFAULT 5.00;
+IF NOT EXISTS (SELECT * FROM sys.tables WHERE name = 'Reservations')
+BEGIN
+    CREATE TABLE Reservations (
+        Id INT PRIMARY KEY IDENTITY(1,1),
+        BookId INT NOT NULL,
+        UserId NVARCHAR(450) NOT NULL,
+        ReservationDate DATETIME2 NOT NULL DEFAULT GETDATE(),
+        ExpirationDate DATETIME2 NULL,
+        Status INT NOT NULL DEFAULT 0,
+        QueuePosition INT NOT NULL DEFAULT 1,
+        NotificationSentDate DATETIME2 NULL,
+        FOREIGN KEY (BookId) REFERENCES Books(Id) ON DELETE CASCADE,
+        FOREIGN KEY (UserId) REFERENCES AspNetUsers(Id) ON DELETE CASCADE
+    );
+    CREATE INDEX IX_Reservations_BookId ON Reservations(BookId);
+    CREATE INDEX IX_Reservations_UserId ON Reservations(UserId);
+END
 ";
             context.Database.ExecuteSqlRaw(sql);
         }
@@ -125,7 +160,7 @@ IF COL_LENGTH('Books','Language') IS NULL
                 new Book { Title = "Emma", AuthorId = 1, Genre = "Romantic", Language = "English", IsAvailable = true },
                 
                 // Victor Hugo - Literature/Action
-                new Book { Title = "Les Misérables", AuthorId = 2, Genre = "Literature", Language = "French", IsAvailable = true },
+                new Book { Title = "Les Misï¿½rables", AuthorId = 2, Genre = "Literature", Language = "French", IsAvailable = true },
                 new Book { Title = "The Hunchback of Notre-Dame", AuthorId = 2, Genre = "Literature", Language = "French", IsAvailable = true },
                 
                 // J.R.R. Tolkien - Fantasy

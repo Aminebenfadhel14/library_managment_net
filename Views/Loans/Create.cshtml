@@ -1,57 +1,259 @@
 ﻿@model LibraryManagementSystem.Models.Loan
+@using LibraryManagementSystem.Models
 @{
     ViewData["Title"] = "Create Loan";
+    var selectedBook = ViewBag.SelectedBook as Book;
 }
 
 @section Styles {
     <style>
-        .form-card { background: linear-gradient(180deg, rgba(255,255,255,0.98), rgba(255,250,240,0.98)); border-radius: 12px; padding: 2.5rem; box-shadow: 0 16px 40px rgba(75,46,46,0.08); }
-        .form-label { font-weight:700; color:#5b3a3a; }
-        .small-note { color:#6b4b4b; font-size:1rem; margin-bottom:1rem; }
-        .btn-warm { background: #d4a574; color: white; border: none; padding: .6rem 1rem; }
-        .btn-warm:hover { background: #c49468; }
-        .page-intro { font-size:1.05rem; color:#6b4b4b; margin-bottom:1.25rem; }
-        .card-actions { display:flex; gap:0.5rem; align-items:center; }
+        .form-card { 
+            background: linear-gradient(180deg, rgba(255,255,255,0.98), rgba(255,250,240,0.98)); 
+            border-radius: 16px; 
+            padding: 2.5rem; 
+            box-shadow: 0 20px 60px rgba(75,46,46,0.12);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .form-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 25px 70px rgba(75,46,46,0.15);
+        }
+        .book-info-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 12px;
+            padding: 1.5rem;
+            color: white;
+            margin-bottom: 2rem;
+            box-shadow: 0 8px 24px rgba(102, 126, 234, 0.3);
+        }
+        .book-info-card h4 {
+            color: white;
+            margin: 0 0 0.5rem 0;
+            font-weight: 700;
+            font-size: 1.4rem;
+        }
+        .book-info-card .author-name {
+            color: rgba(255,255,255,0.9);
+            font-size: 1.1rem;
+            margin-bottom: 0.75rem;
+        }
+        .book-badges {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+            margin-top: 0.75rem;
+        }
+        .book-badge {
+            background: rgba(255,255,255,0.2);
+            padding: 0.4rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            backdrop-filter: blur(10px);
+        }
+        .form-label { 
+            font-weight: 700; 
+            color: #5b3a3a; 
+            margin-bottom: 0.5rem;
+            font-size: 1rem;
+        }
+        .form-control-lg, .form-select-lg {
+            border-radius: 8px;
+            border: 2px solid #e0e0e0;
+            padding: 0.75rem 1rem;
+            transition: all 0.3s ease;
+        }
+        .form-control-lg:focus, .form-select-lg:focus {
+            border-color: #d4a574;
+            box-shadow: 0 0 0 0.2rem rgba(212, 165, 116, 0.25);
+        }
+        .small-note { 
+            color: #6b4b4b; 
+            font-size: 0.95rem; 
+            margin-bottom: 1rem;
+            font-style: italic;
+        }
+        .btn-warm { 
+            background: linear-gradient(135deg, #d4a574 0%, #c49468 100%); 
+            color: white; 
+            border: none; 
+            padding: 0.75rem 2rem; 
+            border-radius: 8px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(212, 165, 116, 0.3);
+        }
+        .btn-warm:hover { 
+            background: linear-gradient(135deg, #c49468 0%, #b5845c 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(212, 165, 116, 0.4);
+            color: white;
+        }
+        .page-intro { 
+            font-size: 1.05rem; 
+            color: #6b4b4b; 
+            margin-bottom: 1.5rem;
+            line-height: 1.6;
+        }
+        .card-actions { 
+            display: flex; 
+            gap: 0.75rem; 
+            align-items: center;
+            margin-top: 2rem;
+            padding-top: 1.5rem;
+            border-top: 2px solid #f0f0f0;
+        }
+        .alert-success {
+            background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
+            border: none;
+            border-left: 4px solid #28a745;
+            border-radius: 8px;
+            padding: 1rem 1.25rem;
+        }
+        .info-icon {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            margin-right: 8px;
+            vertical-align: middle;
+        }
+        .input-group-text {
+            padding: 0.75rem 1rem;
+            font-size: 1rem;
+        }
+        .amount-display {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            color: white;
+            padding: 1rem 1.5rem;
+            border-radius: 10px;
+            margin-top: 1rem;
+            font-weight: 600;
+            font-size: 1.1rem;
+            text-align: center;
+        }
+        .date-info {
+            background: rgba(212, 165, 116, 0.1);
+            padding: 1rem;
+            border-radius: 8px;
+            margin-top: 0.5rem;
+            border-left: 3px solid #d4a574;
+        }
     </style>
 }
 
-<div class="page-header" style="background: linear-gradient(135deg,#fff1e6 0%,#ffe6cc 40%,#ffd9b3 100%); padding:2rem; margin-bottom:1.25rem; border-radius:8px; text-align:center;">
-    @await Html.PartialAsync("~/Views/Shared/_PageHeaderContent.cshtml")
+<div class="page-header" style="background: linear-gradient(135deg,#fff1e6 0%,#ffe6cc 40%,#ffd9b3 100%); padding:2rem; margin-bottom:1.5rem; border-radius:12px; text-align:center; box-shadow: 0 4px 12px rgba(75,46,46,0.08);">
+    <h1 style="color:#5b3a3a; margin:0; font-weight:700; font-size:2rem;">📖 Borrow a Book</h1>
+    <p style="color:#6b4b4b; margin:0.5rem 0 0 0; font-size:1.1rem;">Create a new loan to borrow a book from the library</p>
 </div>
 
 <div class="container">
     <div class="row justify-content-center">
-        <div class="col-lg-8 col-md-10">
+        <div class="col-lg-9 col-md-11">
+            @if (selectedBook != null)
+            {
+                <div class="book-info-card">
+                    <h4>📚 @selectedBook.Title</h4>
+                    <p class="author-name">by <strong>@selectedBook.Author?.FullName</strong></p>
+                    <div class="book-badges">
+                        @if (!string.IsNullOrEmpty(selectedBook.Genre))
+                        {
+                            <span class="book-badge">🏷️ @selectedBook.Genre</span>
+                        }
+                        @if (!string.IsNullOrEmpty(selectedBook.Language))
+                        {
+                            <span class="book-badge">🌐 @selectedBook.Language</span>
+                        }
+                        <span class="book-badge">@(selectedBook.IsAvailable ? "✅ Available" : "⏳ Unavailable")</span>
+                    </div>
+                </div>
+            }
+            
             <div class="form-card">
-                <p class="page-intro">Create a new loan by selecting a book and optionally entering the borrower. If left blank, the system will assign the current user when processing the loan.</p>
+                <p class="page-intro">
+                    <span class="info-icon">ℹ️</span>
+                    Create a new loan by selecting a book and optionally entering the borrower. If left blank, the system will assign the current user when processing the loan.
+                </p>
 
                 <form asp-action="Create" method="post" class="needs-validation" novalidate>
-                    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+                    <div asp-validation-summary="All" class="text-danger mb-3"></div>
+                    
+                    @if (Context.Request.Query.ContainsKey("reservationId"))
+                    {
+                        <input type="hidden" name="reservationId" value="@Context.Request.Query["reservationId"]" />
+                        <div class="alert alert-success mb-4">
+                            <strong>🎉 Reservation Ready!</strong> You're borrowing a book from your reservation. Complete the form below to finalize the loan.
+                        </div>
+                    }
 
-                    <div class="mb-3">
-                        <label asp-for="BookId" class="form-label">Book</label>
-                        <select asp-for="BookId" asp-items="ViewBag.Books" class="form-select form-control-lg" required>
+                    <div class="mb-4">
+                        <label asp-for="BookId" class="form-label">
+                            <span style="font-size: 1.2rem; margin-right: 0.5rem;">📚</span>Select Book
+                        </label>
+                        <select asp-for="BookId" asp-items="ViewBag.Books" class="form-select form-select-lg" required>
                             <option value="">-- Select a book --</option>
                         </select>
                         <span asp-validation-for="BookId" class="text-danger"></span>
-                    </div>
-
-                    <div class="mb-3">
-                        <label asp-for="UserId" class="form-label">User (optional)</label>
-                        <input asp-for="UserId" class="form-control form-control-lg" placeholder="Leave empty to use current user" />
-                        <span asp-validation-for="UserId" class="text-danger"></span>
+                        @if (selectedBook == null)
+                        {
+                            <small class="form-text text-muted">Or <a href="/Books">browse all books</a> to find the one you want</small>
+                        }
                     </div>
 
                     <div class="mb-4">
-                        <label asp-for="ReturnDate" class="form-label">Return date (optional)</label>
-                        <input asp-for="ReturnDate" type="date" class="form-control form-control-lg" />
-                        <span asp-validation-for="ReturnDate" class="text-danger"></span>
+                        <label asp-for="UserId" class="form-label">
+                            <span style="font-size: 1.2rem; margin-right: 0.5rem;">👤</span>Borrower (optional)
+                        </label>
+                        <input asp-for="UserId" class="form-control form-control-lg" placeholder="Leave empty to use current user (@User.Identity?.Name)" />
+                        <span asp-validation-for="UserId" class="text-danger"></span>
+                        <small class="form-text text-muted">If left empty, the current logged-in user will be assigned as the borrower</small>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-4">
+                            <label asp-for="LoanDate" class="form-label">
+                                <span style="font-size: 1.2rem; margin-right: 0.5rem;">📅</span>Date d'Emprunt (Borrow Date)
+                            </label>
+                            <input asp-for="LoanDate" type="date" class="form-control form-control-lg" value="@DateTime.Now.ToString("yyyy-MM-dd")" required />
+                            <span asp-validation-for="LoanDate" class="text-danger"></span>
+                            <small class="form-text text-muted">Date à laquelle le livre est emprunté</small>
+                        </div>
+
+                        <div class="col-md-6 mb-4">
+                            <label asp-for="ReturnDate" class="form-label">
+                                <span style="font-size: 1.2rem; margin-right: 0.5rem;">📅</span>Date de Retour (Return Date)
+                            </label>
+                            <input asp-for="ReturnDate" type="date" class="form-control form-control-lg" />
+                            <span asp-validation-for="ReturnDate" class="text-danger"></span>
+                            <small class="form-text text-muted">Date prévue de retour (optionnel - par défaut 14 jours)</small>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label asp-for="Amount" class="form-label">
+                            <span style="font-size: 1.2rem; margin-right: 0.5rem;">💰</span>Montant à Payer (Amount to Pay)
+                        </label>
+                        <div class="input-group">
+                            <span class="input-group-text" style="background: #f8f9fa; border: 2px solid #e0e0e0; border-right: none; border-radius: 8px 0 0 8px; font-weight: 600; color: #5b3a3a;">TND</span>
+                            <input asp-for="Amount" type="number" step="0.01" min="0" class="form-control form-control-lg" value="5.00" style="border-left: none; border-radius: 0 8px 8px 0;" required />
+                        </div>
+                        <span asp-validation-for="Amount" class="text-danger"></span>
+                        <small class="form-text text-muted">Montant par défaut : 5.00 TND par livre</small>
+                    </div>
+
+                    <div id="amountSummary" class="amount-display" style="display: none;">
+                        <span>💰 Montant Total : <span id="totalAmount">5.00</span> TND</span>
                     </div>
 
                     <div class="card-actions">
-                        <button type="submit" class="btn btn-warm">Save Loan</button>
-                        <a href="/Loans" class="btn btn-outline-secondary">Cancel</a>
-                        <a href="/Books" class="btn btn-outline-dark ms-auto">Browse Books</a>
+                        <button type="submit" class="btn btn-warm">
+                            <span style="font-size: 1.1rem; margin-right: 0.5rem;">✅</span>Confirmer l'Emprunt
+                        </button>
+                        <a href="/Loans" class="btn btn-outline-secondary">Annuler</a>
+                        <a href="/" class="btn btn-outline-primary">
+                            <span style="margin-right: 0.5rem;">🏠</span>Accueil
+                        </a>
+                        <a href="/Books" class="btn btn-outline-primary ms-auto">
+                            <span style="margin-right: 0.5rem;">📚</span>Parcourir les Livres
+                        </a>
                     </div>
                 </form>
             </div>
@@ -76,5 +278,40 @@
                     }, false)
                 })
         })()
+
+        // Calculate and display amount
+        document.addEventListener('DOMContentLoaded', function() {
+            const amountInput = document.querySelector('input[name="Amount"]');
+            const amountSummary = document.getElementById('amountSummary');
+            const totalAmountSpan = document.getElementById('totalAmount');
+            
+            if (amountInput) {
+                amountInput.addEventListener('input', function() {
+                    const amount = parseFloat(this.value) || 0;
+                    totalAmountSpan.textContent = amount.toFixed(2);
+                    amountSummary.style.display = 'block';
+                });
+                
+                // Show initial amount
+                const initialAmount = parseFloat(amountInput.value) || 5.00;
+                totalAmountSpan.textContent = initialAmount.toFixed(2);
+                amountSummary.style.display = 'block';
+            }
+
+            // Set default return date (14 days from loan date)
+            const loanDateInput = document.querySelector('input[name="LoanDate"]');
+            const returnDateInput = document.querySelector('input[name="ReturnDate"]');
+            
+            if (loanDateInput && returnDateInput) {
+                loanDateInput.addEventListener('change', function() {
+                    if (!returnDateInput.value) {
+                        const loanDate = new Date(this.value);
+                        const returnDate = new Date(loanDate);
+                        returnDate.setDate(returnDate.getDate() + 14);
+                        returnDateInput.value = returnDate.toISOString().split('T')[0];
+                    }
+                });
+            }
+        })
     </script>
 }

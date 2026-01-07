@@ -7,15 +7,29 @@
 @section Styles {
     <style>
         .filter-section { background: rgba(91,58,58,0.04); padding: 1.5rem; border-radius: 8px; margin-bottom: 2rem; }
-        .book-card { background: linear-gradient(180deg, rgba(255,255,255,0.95), rgba(255,250,240,0.95)); border-radius: 10px; box-shadow: 0 4px 12px rgba(75,46,46,0.08); padding: 1.25rem; margin-bottom: 1rem; border-left: 4px solid #d4a574; }
+        .book-card { background: linear-gradient(180deg, rgba(255,255,255,0.95), rgba(255,250,240,0.95)); border-radius: 10px; box-shadow: 0 4px 12px rgba(75,46,46,0.08); padding: 1.25rem; margin-bottom: 1rem; border-left: 4px solid #d4a574; transition: transform 0.2s, box-shadow 0.2s; }
+        .book-card:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(75,46,46,0.12); }
         .book-title { color: #5b3a3a; font-weight: 700; font-size: 1.2rem; margin: 0 0 0.5rem 0; }
         .book-author { color: #6b4b4b; font-size: 0.95rem; margin: 0.25rem 0; }
-        .book-meta { display: flex; gap: 1rem; margin-top: 0.5rem; flex-wrap: wrap; }
+        .book-meta { display: flex; gap: 1rem; margin-top: 0.5rem; flex-wrap: wrap; align-items: center; }
         .badge-genre { background: #f5deb3; color: #5b3a3a; padding: 0.25rem 0.75rem; border-radius: 12px; font-size: 0.85rem; }
         .badge-lang { background: #ffe4c4; color: #5b3a3a; padding: 0.25rem 0.75rem; border-radius: 12px; font-size: 0.85rem; }
         .availability { font-weight: 600; color: #7cb342; }
+        .availability.unavailable { color: #d32f2f; }
         .btn-warm { background: #d4a574; color: white; border: none; }
         .btn-warm:hover { background: #c49468; color: white; }
+        .btn-reserve { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border: none; }
+        .btn-reserve:hover { background: linear-gradient(135deg, #5568d3 0%, #653a8f 100%); color: white; }
+        .btn-reserve:disabled { opacity: 0.6; cursor: not-allowed; }
+        .reservation-status { margin-top: 0.5rem; padding: 0.5rem; border-radius: 6px; font-size: 0.9rem; }
+        .reservation-status.pending { background: #fff3cd; color: #856404; border-left: 3px solid #ffc107; }
+        .reservation-status.ready { background: #d1ecf1; color: #0c5460; border-left: 3px solid #17a2b8; }
+        .reservation-status.active { background: #d4edda; color: #155724; border-left: 3px solid #28a745; }
+        .queue-info { font-size: 0.85rem; color: #6c757d; margin-top: 0.25rem; }
+        .loading-spinner { display: inline-block; width: 14px; height: 14px; border: 2px solid #f3f3f3; border-top: 2px solid #d4a574; border-radius: 50%; animation: spin 1s linear infinite; margin-left: 8px; }
+        @@keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        .toast-container { position: fixed; top: 20px; right: 20px; z-index: 9999; }
+        .toast { min-width: 300px; margin-bottom: 10px; }
     </style>
 }
 
@@ -61,25 +75,197 @@ else
                 }
                 @if (!string.IsNullOrEmpty(book.Language))
                 {
-                    <span class="badge-lang">?? @book.Language</span>
+                    <span class="badge-lang">🌐 @book.Language</span>
                 }
-                <span class="availability">@(book.IsAvailable ? "? Available" : "? Unavailable")</span>
+                <span class="availability @(book.IsAvailable ? "" : "unavailable")">
+                    @(book.IsAvailable ? "✅ Available" : "❌ Unavailable")
+                </span>
             </div>
-            <div style="margin-top:1rem; display:flex; gap:0.5rem; flex-wrap:wrap;">
+            <div id="reservation-status-@book.Id" class="reservation-status" style="display:none;"></div>
+            <div style="margin-top:1rem; display:flex; gap:0.5rem; flex-wrap:wrap; align-items:center;">
                 @if (User.IsInRole("Admin"))
                 {
                     <a href="/Books/Edit/@book.Id" class="btn btn-warning btn-sm">Edit</a>
                     <a href="/Books/Delete/@book.Id" class="btn btn-danger btn-sm">Delete</a>
                 }
-                @if (book.IsAvailable)
+                @if (User.Identity?.IsAuthenticated == true && !User.IsInRole("Admin"))
                 {
-                    <a href="/Loans/Create" class="btn btn-warm btn-sm">Borrow</a>
+                    @if (book.IsAvailable)
+                    {
+                        <a href="/Loans/Create?bookId=@book.Id" class="btn btn-warm btn-sm">📖 Borrow Now</a>
+                    }
+                    <button type="button" 
+                            class="btn btn-reserve btn-sm" 
+                            data-book-id="@book.Id"
+                            data-book-title="@(book.Title ?? "")"
+                            onclick="reserveBook(@book.Id, '@(book.Title?.Replace("'", "\\'") ?? "")')">
+                        📌 Reserve
+                    </button>
+                }
+                else if (User.IsInRole("Admin"))
+                {
+                    @if (book.IsAvailable)
+                    {
+                        <a href="/Loans/Create?bookId=@book.Id" class="btn btn-warm btn-sm">Borrow</a>
+                    }
                 }
             </div>
         </div>
     }
 }
 
+<div class="toast-container" id="toast-container"></div>
+
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
+    <script>
+        // Store user reservations to check status
+        let userReservations = {};
+
+        // Load user reservations on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            if ('@(User.Identity?.IsAuthenticated == true)' === 'True') {
+                loadUserReservations();
+            }
+        });
+
+        async function loadUserReservations() {
+            try {
+                const response = await fetch('/api/ReservationsApi/my-reservations', {
+                    method: 'GET',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    credentials: 'include'
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    if (data.success) {
+                        data.reservations.forEach(res => {
+                            userReservations[res.bookId] = res;
+                            updateReservationUI(res.bookId, res);
+                        });
+                    }
+                }
+            } catch (error) {
+                console.error('Error loading reservations:', error);
+            }
+        }
+
+        async function reserveBook(bookId, bookTitle) {
+            const button = document.querySelector(`button[data-book-id="${bookId}"]`);
+            const originalText = button.innerHTML;
+            
+            // Disable button and show loading
+            button.disabled = true;
+            button.innerHTML = 'Processing...<span class="loading-spinner"></span>';
+
+            try {
+                const response = await fetch(`/api/ReservationsApi/reserve/${bookId}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json'
+                    },
+                    credentials: 'include'
+                });
+
+                let data;
+                try {
+                    data = await response.json();
+                } catch (parseError) {
+                    // If response is not JSON, handle different status codes
+                    if (response.status === 401) {
+                        showToast('error', 'Please log in to make a reservation.');
+                    } else if (response.status === 404) {
+                        showToast('error', 'Book not found.');
+                    } else {
+                        showToast('error', 'An error occurred. Please try again.');
+                    }
+                    button.innerHTML = originalText;
+                    button.disabled = false;
+                    return;
+                }
+
+                if (response.ok && data.success) {
+                    showToast('success', data.message);
+                    
+                    // Update UI
+                    userReservations[bookId] = data.reservation;
+                    updateReservationUI(bookId, data.reservation);
+                    
+                    // Update button
+                    button.innerHTML = '✅ Reserved';
+                    button.classList.remove('btn-reserve');
+                    button.classList.add('btn-success');
+                    button.disabled = true;
+                } else {
+                    // Handle error response
+                    const errorMessage = data.message || 'Failed to reserve book';
+                    showToast('error', errorMessage);
+                    
+                    // If user already has reservation, update UI
+                    if (data.reservationId) {
+                        const res = {
+                            id: data.reservationId,
+                            bookId: bookId,
+                            status: data.status,
+                            queuePosition: data.queuePosition
+                        };
+                        userReservations[bookId] = res;
+                        updateReservationUI(bookId, res);
+                        button.innerHTML = 'Already Reserved';
+                        button.disabled = true;
+                    } else {
+                        button.innerHTML = originalText;
+                        button.disabled = false;
+                    }
+                }
+            } catch (error) {
+                console.error('Error reserving book:', error);
+                showToast('error', 'Network error. Please check your connection and try again.');
+                button.innerHTML = originalText;
+                button.disabled = false;
+            }
+        }
+
+        function updateReservationUI(bookId, reservation) {
+            const statusDiv = document.getElementById(`reservation-status-${bookId}`);
+            if (!statusDiv) return;
+
+            statusDiv.style.display = 'block';
+            statusDiv.className = 'reservation-status ' + reservation.status.toLowerCase();
+
+            let statusText = '';
+            if (reservation.status === 'Ready') {
+                statusText = `🎉 <strong>Ready for Pickup!</strong> This book is available for you. <a href="/Loans/Create?bookId=${bookId}" class="btn btn-sm btn-success ms-2">Borrow Now</a>`;
+            } else if (reservation.status === 'Pending') {
+                statusText = `⏳ <strong>Reserved</strong> - You are position #${reservation.queuePosition} in the queue.`;
+            } else if (reservation.status === 'Completed') {
+                statusText = `✅ Reservation completed`;
+            }
+
+            statusDiv.innerHTML = statusText;
+        }
+
+        function showToast(type, message) {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = `toast show align-items-center text-white bg-${type === 'success' ? 'success' : 'danger'} border-0`;
+            toast.setAttribute('role', 'alert');
+            toast.innerHTML = `
+                <div class="d-flex">
+                    <div class="toast-body">${message}</div>
+                    <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+                </div>
+            `;
+            container.appendChild(toast);
+
+            // Auto remove after 5 seconds
+            setTimeout(() => {
+                toast.remove();
+            }, 5000);
+        }
+    </script>
 }

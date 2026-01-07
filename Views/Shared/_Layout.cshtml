@@ -36,6 +36,18 @@
                         <li class="nav-item">
                             <a class="nav-link" asp-controller="Loans" asp-action="Index" style="color:#5b3a3a; font-weight:500;">Loans</a>
                         </li>
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link" asp-page="/Reservations/Index" style="color:#5b3a3a; font-weight:500;">📌 My Reservations</a>
+                            </li>
+                            @if (User.IsInRole("Admin"))
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link" asp-controller="Statistics" asp-action="Index" style="color:#5b3a3a; font-weight:500;">📊 Statistics</a>
+                                </li>
+                            }
+                        }
                     </ul>
 
                     <div class="d-flex">

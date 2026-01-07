@@ -1,0 +1,22 @@
+@model LibraryManagementSystem.Models.Loan
+@{
+    ViewData["Title"] = "Retourner le livre";
+    // Vue de confirmation pour marquer un prêt comme retourné
+}
+
+<div class="page-header" style="background: linear-gradient(135deg,#fff1e6 0%,#ffe6cc 40%,#ffd9b3 100%); padding:2rem; margin-bottom:1.5rem; border-radius:8px; text-align:center;">
+    <h1 style="color:#5b3a3a; margin:0;">Confirmer le retour</h1>
+    <p style="color:#6b4b4b; margin:0.5rem 0 0 0;">Validez le retour du livre pour clôturer le prêt.</p>
+</div>
+
+<div class="form-card" style="background: linear-gradient(180deg, rgba(255,255,255,0.98), rgba(255,250,240,0.98)); border-radius: 12px; padding: 2rem; box-shadow: 0 12px 30px rgba(75,46,46,0.08);">
+    <p style="color:#5b3a3a; font-weight:600;">Livre : @Model.Book?.Title</p>
+    <p style="color:#6b4b4b;">Emprunté le : @Model.LoanDate.ToString("dd/MM/yyyy")</p>
+    <p style="color:#6b4b4b;">Échéance : @Model.DueDate.ToString("dd/MM/yyyy")</p>
+
+    <form asp-action="Return" method="post">
+        <input type="hidden" asp-for="Id" />
+        <button type="submit" class="btn btn-warm">Marquer comme retourné</button>
+        <a asp-action="Index" class="btn btn-outline-secondary" style="margin-left:0.5rem;">Annuler</a>
+    </form>
+</div>

@@ -8,10 +8,6 @@ html {
   }
 }
 
-.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
-  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
-}
-
 html {
   position: relative;
   min-height: 100%;
@@ -19,4 +15,241 @@ html {
 
 body {
   margin-bottom: 60px;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
+
+/* ===== Button Styles ===== */
+.btn-warm {
+  background: linear-gradient(135deg, #d4a574 0%, #c49468 100%);
+  color: white;
+  border: none;
+  padding: 0.5rem 1.5rem;
+  border-radius: 6px;
+  font-weight: 600;
+  transition: all 0.3s ease;
+  box-shadow: 0 2px 8px rgba(212, 165, 116, 0.3);
+}
+
+.btn-warm:hover {
+  background: linear-gradient(135deg, #c49468 0%, #b5845c 100%);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(212, 165, 116, 0.4);
+  color: white;
+}
+
+.btn-warm:active {
+  transform: translateY(0);
+  box-shadow: 0 2px 6px rgba(212, 165, 116, 0.3);
+}
+
+.btn-outline-primary {
+  color: #6366f1;
+  border: 2px solid #6366f1;
+  background: transparent;
+  padding: 0.5rem 1.25rem;
+  border-radius: 6px;
+  font-weight: 500;
+  transition: all 0.3s ease;
+}
+
+.btn-outline-primary:hover {
+  background: #6366f1;
+  color: white;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+}
+
+.btn-outline-secondary {
+  color: #6b4b4b;
+  border: 2px solid #d0d0d0;
+  background: transparent;
+  padding: 0.5rem 1.25rem;
+  border-radius: 6px;
+  font-weight: 500;
+  transition: all 0.3s ease;
+}
+
+.btn-outline-secondary:hover {
+  background: #6b4b4b;
+  border-color: #6b4b4b;
+  color: white;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(107, 75, 75, 0.2);
+}
+
+.btn-secondary {
+  background: #6b4b4b;
+  color: white;
+  border: none;
+  padding: 0.5rem 1.5rem;
+  border-radius: 6px;
+  font-weight: 500;
+  transition: all 0.3s ease;
+}
+
+.btn-secondary:hover {
+  background: #5a3e3e;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(107, 75, 75, 0.3);
+  color: white;
+}
+
+.btn-warning {
+  background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+  color: #78350f;
+  border: none;
+  padding: 0.375rem 1rem;
+  border-radius: 6px;
+  font-weight: 600;
+  transition: all 0.3s ease;
+  box-shadow: 0 2px 6px rgba(251, 191, 36, 0.3);
+}
+
+.btn-warning:hover {
+  background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+  color: #78350f;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 10px rgba(251, 191, 36, 0.4);
+}
+
+.btn-danger {
+  background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+  color: white;
+  border: none;
+  padding: 0.375rem 1rem;
+  border-radius: 6px;
+  font-weight: 600;
+  transition: all 0.3s ease;
+  box-shadow: 0 2px 6px rgba(239, 68, 68, 0.3);
+}
+
+.btn-danger:hover {
+  background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
+  color: white;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 10px rgba(239, 68, 68, 0.4);
+}
+
+.btn-sm {
+  padding: 0.35rem 0.9rem;
+  font-size: 0.875rem;
+}
+
+/* Utility button helpers */
+.btn-ghost {
+  background: #fff8f0;
+  color: #5b3a3a;
+  border: 1px solid #e6d9cb;
+  padding: 0.45rem 1.1rem;
+  border-radius: 8px;
+  font-weight: 600;
+  transition: all 0.25s ease;
+  box-shadow: 0 3px 8px rgba(91, 58, 58, 0.05);
+}
+
+.btn-ghost:hover {
+  background: #ffe8cc;
+  color: #4b3333;
+  border-color: #d4a574;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 14px rgba(91, 58, 58, 0.12);
+}
+
+.btn-icon {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+/* Habillage des pages Login / Register / Logout (Identity) */
+/* On cible les formulaires standards de l'UI Identity sans modifier le markup */
+form#account, form#registerForm, form#logoutForm {
+  background: linear-gradient(180deg, rgba(255,255,255,0.98), rgba(255,250,240,0.98));
+  border-radius: 14px;
+  padding: 2rem;
+  box-shadow: 0 12px 30px rgba(75,46,46,0.12);
+  max-width: 520px;
+  margin: 1.5rem auto;
+  border: 1px solid #f1e4d3;
+}
+
+form#account h1, form#registerForm h1, form#logoutForm h1,
+form#account h2, form#registerForm h2, form#logoutForm h2 {
+  color: #5b3a3a;
+  font-weight: 700;
+  margin-bottom: 1rem;
+  text-align: center;
+}
+
+form#account .form-control, form#registerForm .form-control, form#logoutForm .form-control {
+  border-radius: 8px;
+  border: 2px solid #e0e0e0;
+  padding: 0.65rem 0.9rem;
+}
+
+form#account .btn, form#registerForm .btn, form#logoutForm .btn {
+  border-radius: 8px;
+  font-weight: 600;
+  padding: 0.65rem 1.25rem;
+}
+
+form#account .btn-primary, form#registerForm .btn-primary {
+  background: linear-gradient(135deg, #d4a574 0%, #c49468 100%);
+  border: none;
+  box-shadow: 0 4px 12px rgba(212, 165, 116, 0.3);
+}
+
+form#account .btn-primary:hover, form#registerForm .btn-primary:hover {
+  background: linear-gradient(135deg, #c49468 0%, #b5845c 100%);
+}
+
+form#account .text-danger, form#registerForm .text-danger {
+  font-weight: 600;
+}
+
+/* Styles génériques si l'UI Identity utilise une autre structure (Manage pages, etc.) */
+.account-header, .manage-header {
+  text-align: center;
+  margin-bottom: 1rem;
+  color: #5b3a3a;
+}
+
+.manage-body .card, .account-body .card, .account-body form, .manage-body form {
+  background: linear-gradient(180deg, rgba(255,255,255,0.98), rgba(255,250,240,0.98));
+  border-radius: 14px;
+  box-shadow: 0 10px 26px rgba(75,46,46,0.1);
+  border: 1px solid #f1e4d3;
+}
+
+.manage-body .form-control, .account-body .form-control {
+  border-radius: 8px;
+  border: 2px solid #e0e0e0;
+  padding: 0.65rem 0.9rem;
+}
+
+.manage-body .btn-primary, .account-body .btn-primary {
+  background: linear-gradient(135deg, #d4a574 0%, #c49468 100%);
+  border: none;
+  box-shadow: 0 4px 12px rgba(212, 165, 116, 0.3);
+}
+
+.manage-body .btn-primary:hover, .account-body .btn-primary:hover {
+  background: linear-gradient(135deg, #c49468 0%, #b5845c 100%);
+}
+
+/* Form Control Enhancements */
+.form-control:focus, .form-select:focus {
+  border-color: #d4a574;
+  box-shadow: 0 0 0 0.2rem rgba(212, 165, 116, 0.25);
+}
+
+/* Card Enhancements */
+.card {
+  border: none;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  transition: all 0.3s ease;
+}
+
+.card:hover {
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
 }

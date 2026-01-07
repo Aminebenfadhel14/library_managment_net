@@ -12,19 +12,20 @@ namespace LibraryManagementSystem.Controllers
         private readonly IBookRepository _bookRepo;
         private readonly IAuthorRepository _authorRepo;
 
+        // Constructeur : on reçoit les dépôts livres/auteurs via injection
         public BooksController(IBookRepository bookRepo, IAuthorRepository authorRepo)
         {
             _bookRepo = bookRepo;
             _authorRepo = authorRepo;
         }
 
-        // List available to anonymous users with optional genre filter
+        // Liste publique des livres avec filtre par genre si fourni
         [AllowAnonymous]
         public async Task<IActionResult> Index(string genre)
         {
             var books = await _bookRepo.GetAllBooksAsync();
             
-            // Filter by genre if provided
+            // Filtrer par genre si paramètre renseigné
             if (!string.IsNullOrEmpty(genre))
             {
                 books = books.Where(b => b.Genre == genre).ToList();
@@ -33,7 +34,7 @@ namespace LibraryManagementSystem.Controllers
             return View(books);
         }
 
-        // Creation only for Admins
+        // Création (réservée Admin)
         [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Create()
         {
@@ -50,6 +51,7 @@ namespace LibraryManagementSystem.Controllers
                 await _bookRepo.AddBookAsync(book);
                 return RedirectToAction(nameof(Index));
             }
+            // Si validation échoue, on réinjecte la liste des auteurs et on réaffiche
             ViewBag.Authors = new SelectList(await _authorRepo.GetAllAuthorsAsync(), "Id", "FullName", book.AuthorId);
             return View(book);
         }
@@ -60,6 +62,7 @@ namespace LibraryManagementSystem.Controllers
             var book = await _bookRepo.GetBookByIdAsync(id);
             if (book == null) return NotFound();
 
+            // Préparer la liste des auteurs pour le dropdown
             ViewBag.Authors = new SelectList(await _authorRepo.GetAllAuthorsAsync(), "Id", "FullName", book.AuthorId);
             return View(book);
         }
@@ -73,6 +76,7 @@ namespace LibraryManagementSystem.Controllers
                 await _bookRepo.UpdateBookAsync(book);
                 return RedirectToAction(nameof(Index));
             }
+            // Si validation échoue, on réinjecte la liste pour la vue
             ViewBag.Authors = new SelectList(await _authorRepo.GetAllAuthorsAsync(), "Id", "FullName", book.AuthorId);
             return View(book);
         }

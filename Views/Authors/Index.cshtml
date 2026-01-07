@@ -1,23 +1,58 @@
-﻿@model IEnumerable<LibraryManagementSystem.Models.Author>
+@model IEnumerable<LibraryManagementSystem.Models.Author>
 @{
     ViewData["Title"] = "Authors Directory";
+}
+
+@section Styles {
+    <style>
+        .authors-action-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+        }
+        .author-card {
+            background: linear-gradient(180deg, rgba(255,255,255,0.95), rgba(255,250,240,0.95));
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(75,46,46,0.08);
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            border-left: 4px solid #d4a574;
+        }
+        .author-name {
+            color: #5b3a3a;
+            font-weight: 700;
+            font-size: 1.25rem;
+            margin: 0 0 0.5rem 0;
+        }
+        .author-country {
+            color: #6b4b4b;
+            margin: 0;
+            font-size: 0.95rem;
+        }
+        .author-meta {
+            color: #6b4b4b;
+            margin: 0.5rem 0;
+        }
+    </style>
 }
 
 <div class="page-header" style="background: linear-gradient(135deg,#fff1e6 0%,#ffe6cc 40%,#ffd9b3 100%); padding:2rem; margin-bottom:1.5rem; border-radius:8px; text-align:center;">
     @await Html.PartialAsync("~/Views/Shared/_PageHeaderContent.cshtml")
 </div>
 
-<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
+<div class="authors-action-bar">
     <div>
         @if (User.IsInRole("Admin"))
         {
-            <a asp-action="Create" class="btn btn-warm">+ Add New Author</a>
+            <a asp-action="Create" class="btn btn-warm btn-icon">+ <span>Add Author</span></a>
         }
     </div>
-    <div>
-        <a href="/" class="btn btn-outline-primary">
-            <span style="margin-right: 0.5rem;">🏠</span>Home
-        </a>
+    <div style="display:flex; gap:0.5rem;">
+        <button type="button" onclick="window.history.back()" class="btn btn-ghost btn-icon">Back</button>
+        <a asp-area="" asp-page="/Index" class="btn btn-outline-primary btn-icon">Home</a>
     </div>
 </div>
 
@@ -29,13 +64,13 @@ else
 {
     @foreach (var author in Model)
     {
-        <div class="author-card" style="background: linear-gradient(180deg, rgba(255,255,255,0.95), rgba(255,250,240,0.95)); border-radius:10px; box-shadow:0 4px 12px rgba(75,46,46,0.08); padding:1.5rem; margin-bottom:1rem; border-left:4px solid #d4a574;">
-            <h3 class="author-name" style="color:#5b3a3a; font-weight:700; font-size:1.3rem; margin:0 0 0.5rem 0;">@author.FullName</h3>
+        <div class="author-card">
+            <h3 class="author-name">@author.FullName</h3>
             @if (!string.IsNullOrEmpty(author.Country))
             {
-                <p class="author-country" style="color:#6b4b4b;">🌍 @author.Country</p>
+                <p class="author-country">Country: <strong>@author.Country</strong></p>
             }
-            <p style="color:#6b4b4b; margin:0.5rem 0;"><strong>@(author.Books != null ? author.Books.Count : 0)</strong> book(s) in catalog</p>
+            <p class="author-meta"><strong>@(author.Books != null ? author.Books.Count : 0)</strong> book(s) in catalog</p>
             <div style="margin-top:1rem; display:flex; gap:0.5rem; flex-wrap:wrap;">
                 @if (User.IsInRole("Admin"))
                 {
@@ -46,4 +81,3 @@ else
         </div>
     }
 }
-

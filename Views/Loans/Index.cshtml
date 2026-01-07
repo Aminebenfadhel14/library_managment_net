@@ -1,8 +1,9 @@
-﻿@model IEnumerable<LibraryManagementSystem.Models.Loan>
+@model IEnumerable<LibraryManagementSystem.Models.Loan>
 @using System.Security.Claims
 @using System
 @{
     ViewData["Title"] = "Loans Management";
+    // Vue principale pour suivre tous les prets, retards et retours
 }
 
 @section Styles {
@@ -252,7 +253,7 @@
 }
 
 <div class="page-header">
-    <h1>📚 Loans Management</h1>
+    <h1>Loans Management</h1>
     <p>View and manage all book loans in the library</p>
 </div>
 
@@ -260,7 +261,7 @@
 {
     <div style="text-align: center; margin-bottom: 2rem;">
         <a asp-action="Create" class="btn-new-loan">
-            <span style="font-size: 1.2rem;">➕</span> Create New Loan
+            <span style="font-size: 1.2rem;">?</span> Create New Loan
         </a>
     </div>
 }
@@ -268,7 +269,7 @@
 @if (!Model.Any())
 {
     <div class="empty-state">
-        <div class="empty-state-icon">📖</div>
+        <div class="empty-state-icon">??</div>
         <h3>No Loans Found</h3>
         <p>There are no active or past loans in the system.</p>
         @if (User.Identity?.IsAuthenticated == true)
@@ -293,28 +294,27 @@ else
             
             <div class="loan-card @cardClass">
                 <h3 class="book-title">
-                    <span class="book-icon">📖</span>
                     @loan.Book?.Title
                 </h3>
                 <p class="author-name">by <strong>@loan.Book?.Author?.FullName</strong></p>
                 
                 <div class="loan-info-grid">
                     <div class="info-item">
-                        <span class="info-label">👤 Borrower</span>
+                        <span class="info-label">Borrower</span>
                         <span class="info-value">@(loan.User?.UserName ?? loan.UserId)</span>
                     </div>
                     <div class="info-item">
-                        <span class="info-label">📅 Loan Date</span>
+                        <span class="info-label">Loan Date</span>
                         <span class="info-value">@loan.LoanDate.ToString("MMM dd, yyyy")</span>
                     </div>
                     <div class="info-item">
-                        <span class="info-label">⏰ Due Date</span>
+                        <span class="info-label">Due Date</span>
                         <span class="info-value">@loan.DueDate.ToString("MMM dd, yyyy")</span>
                     </div>
                     @if (loan.ReturnDate.HasValue)
                     {
                         <div class="info-item">
-                            <span class="info-label">✅ Returned</span>
+                            <span class="info-label">Returned</span>
                             <span class="info-value">@loan.ReturnDate.Value.ToString("MMM dd, yyyy")</span>
                         </div>
                     }
@@ -323,7 +323,7 @@ else
                 @if (loan.ReturnDate.HasValue)
                 {
                     <span class="status-badge status-returned">
-                        ✓ Returned on @loan.ReturnDate.Value.ToString("MMM dd, yyyy")
+                        ? Returned on @loan.ReturnDate.Value.ToString("MMM dd, yyyy")
                     </span>
                 }
                 else
@@ -331,19 +331,19 @@ else
                     @if (daysUntilDue < 0)
                     {
                         <span class="status-badge status-overdue">
-                            ⚠️ OVERDUE by @Math.Abs(daysUntilDue) day(s)
+                            OVERDUE by @Math.Abs(daysUntilDue) day(s)
                         </span>
                     }
                     else if (daysUntilDue <= 3)
                     {
                         <span class="status-badge status-warning">
-                            ⏳ Due in @daysUntilDue day(s) - Return soon!
+                            Due in @daysUntilDue day(s) - Return soon!
                         </span>
                     }
                     else
                     {
                         <span class="status-badge status-active">
-                            📚 Active - @daysUntilDue days remaining
+                            Active - @daysUntilDue days remaining
                         </span>
                     }
                 }
@@ -355,7 +355,7 @@ else
                         if (User.IsInRole("Admin") || loan.UserId == currentUserId)
                         {
                             <a asp-action="Return" asp-route-id="@loan.Id" class="btn-action btn-return">
-                                <span>✅</span> Mark as Returned
+                                Mark as Returned
                             </a>
                         }
                     }
@@ -363,11 +363,11 @@ else
                     @if (User.IsInRole("Admin"))
                     {
                         <a asp-action="Edit" asp-route-id="@loan.Id" class="btn-action btn-edit">
-                            <span>✏️</span> Edit
+                            Edit
                         </a>
                         <a asp-action="Delete" asp-route-id="@loan.Id" class="btn-action btn-delete" 
                            onclick="return confirm('Are you sure you want to delete this loan?');">
-                            <span>🗑️</span> Delete
+                            Delete
                         </a>
                     }
                 </div>
@@ -375,3 +375,6 @@ else
         }
     </div>
 }
+
+
+

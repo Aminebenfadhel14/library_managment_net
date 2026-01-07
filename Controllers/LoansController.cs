@@ -16,6 +16,8 @@ namespace LibraryManagementSystem.Controllers
         private readonly ILoanRepository _loanRepo;
         private readonly IBookRepository _bookRepo;
         private readonly IReservationRepository _reservationRepo;
+
+        // Constructeur : on récupère les dépôts nécessaires
         public LoansController(ILoanRepository loanRepo, IBookRepository bookRepo, IReservationRepository reservationRepo)
         {
             _loanRepo = loanRepo;
@@ -23,21 +25,23 @@ namespace LibraryManagementSystem.Controllers
             _reservationRepo = reservationRepo;
         }
 
+        // Liste des prêts (authentifié)
         public async Task<IActionResult> Index() => View(await _loanRepo.GetAllLoansAsync());
 
+        // Formulaire de création d'un prêt (pré-rempli si bookId ou reservationId)
         public async Task<IActionResult> Create(int? bookId, int? reservationId)
         {
             var books = await _bookRepo.GetAllBooksAsync();
             ViewBag.Books = new SelectList(books, "Id", "Title", bookId);
             
-            // If bookId is provided, get book details for display
+            // Si bookId est fourni, on charge le livre pour l'affichage
             if (bookId.HasValue)
             {
                 var selectedBook = await _bookRepo.GetBookByIdAsync(bookId.Value);
                 ViewBag.SelectedBook = selectedBook;
             }
             
-            // Check if coming from a reservation
+            // Si on vient d'une réservation, on garde l'info
             if (reservationId.HasValue)
             {
                 ViewBag.ReservationId = reservationId.Value;
@@ -49,33 +53,34 @@ namespace LibraryManagementSystem.Controllers
         [HttpPost]
         public async Task<IActionResult> Create(Loan loan, int? reservationId)
         {
+            // Toujours lier le prêt à l'utilisateur connecté si rien n'est saisi
+            var currentUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            if (string.IsNullOrEmpty(loan.UserId))
+            {
+                loan.UserId = currentUserId ?? string.Empty;
+            }
+
             if (ModelState.IsValid)
             {
-                // Set loan date if not provided
+                // Date d'emprunt par défaut : maintenant
                 if (loan.LoanDate == default(DateTime))
                 {
                     loan.LoanDate = DateTime.Now;
                 }
 
-                // Set due date if not provided (14 days from loan date)
+                // Date d'échéance par défaut : +14 jours
                 if (loan.DueDate == default(DateTime))
                 {
                     loan.DueDate = loan.LoanDate.AddDays(14);
                 }
 
-                // Set default amount if not provided
+                // Montant par défaut si rien n'est saisi
                 if (loan.Amount == 0)
                 {
                     loan.Amount = 5.00m;
                 }
 
-                // Set loan user to current user if not provided
-                if (string.IsNullOrEmpty(loan.UserId))
-                {
-                    loan.UserId = User.FindFirstValue(ClaimTypes.NameIdentifier) ?? string.Empty;
-                }
-
-                // If coming from a reservation, link it
+                // Si on vient d'une réservation prête, on lie l'ID
                 if (reservationId.HasValue)
                 {
                     var reservation = await _reservationRepo.GetReservationByIdAsync(reservationId.Value);
@@ -85,7 +90,7 @@ namespace LibraryManagementSystem.Controllers
                     }
                 }
 
-                // Validate book availability
+                // Vérifier la dispo du livre avant de créer le prêt
                 var book = await _bookRepo.GetBookByIdAsync(loan.BookId);
                 if (book == null)
                 {
@@ -114,6 +119,7 @@ namespace LibraryManagementSystem.Controllers
         {
             var loan = await _loanRepo.GetLoanByIdAsync(id);
             if (loan == null) return NotFound();
+            // Liste des livres pour éditer le prêt
             ViewBag.Books = new SelectList(await _bookRepo.GetAllBooksAsync(), "Id", "Title", loan.BookId);
             return View(loan);
         }
@@ -126,6 +132,7 @@ namespace LibraryManagementSystem.Controllers
                 await _loanRepo.UpdateLoanAsync(loan);
                 return RedirectToAction(nameof(Index));
             }
+            // On réinjecte la liste des livres si validation échoue
             ViewBag.Books = new SelectList(await _bookRepo.GetAllBooksAsync(), "Id", "Title", loan.BookId);
             return View(loan);
         }
@@ -152,7 +159,7 @@ namespace LibraryManagementSystem.Controllers
             var loan = await _loanRepo.GetLoanByIdAsync(id);
             if (loan == null) return NotFound();
 
-            // Only admin or owner may view the return page
+            // Seul l'admin ou le propriétaire peut revenir ce prêt
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
             if (!User.IsInRole("Admin") && loan.UserId != userId)
             {
@@ -174,6 +181,7 @@ namespace LibraryManagementSystem.Controllers
                 return Forbid();
             }
 
+            // On marque le retour maintenant et on sauvegarde
             loan.ReturnDate = DateTime.Now;
             await _loanRepo.UpdateLoanAsync(loan);
 

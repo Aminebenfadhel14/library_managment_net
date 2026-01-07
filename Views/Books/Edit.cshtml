@@ -1,10 +1,12 @@
-﻿@model LibraryManagementSystem.Models.Book
+@model LibraryManagementSystem.Models.Book
 @{
     ViewData["Title"] = "Edit Book";
+    // Vue d'édition d'un livre pour l'admin
 }
 
 @section Styles {
     <style>
+        /* Carte de formulaire douce pour garder la cohérence visuelle */
         .form-card { background: linear-gradient(180deg, rgba(255,255,255,0.98), rgba(255,250,240,0.98)); border-radius: 12px; padding: 2rem; box-shadow: 0 12px 30px rgba(75,46,46,0.08); }
         label.form-label { font-weight:600; color:#4b3333; }
     </style>
@@ -27,7 +29,8 @@
 
         <div class="mb-3">
             <label asp-for="AuthorId" class="form-label">Author</label>
-            <select asp-for="AuthorId" class="form-control" asp-items="@(new SelectList(ViewBag.Authors, "Id", "FullName"))">
+            <!-- Liste des auteurs injectée par le contrôleur, conserve la sélection courante -->
+            <select asp-for="AuthorId" class="form-control" asp-items="ViewBag.Authors">
                 <option value="">-- Select an author --</option>
             </select>
             <span asp-validation-for="AuthorId" class="text-danger"></span>

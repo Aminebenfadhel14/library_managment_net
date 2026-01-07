@@ -1,4 +1,4 @@
-﻿@model IEnumerable<LibraryManagementSystem.Models.Book>
+@model IEnumerable<LibraryManagementSystem.Models.Book>
 @using System.Security.Claims
 @{
     ViewData["Title"] = "Books Catalog";
@@ -61,9 +61,9 @@ else
                 }
                 @if (!string.IsNullOrEmpty(book.Language))
                 {
-                    <span class="badge-lang">🌍 @book.Language</span>
+                    <span class="badge-lang">Language: @book.Language</span>
                 }
-                <span class="availability">@(book.IsAvailable ? "✓ Available" : "✗ Unavailable")</span>
+                <span class="availability">@(book.IsAvailable ? "Available" : "Unavailable")</span>
             </div>
             <div style="margin-top:1rem; display:flex; gap:0.5rem; flex-wrap:wrap;">
                 @if (User.IsInRole("Admin"))
@@ -83,4 +83,3 @@ else
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
 }
-

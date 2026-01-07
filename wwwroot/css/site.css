@@ -237,6 +237,16 @@ form#account .text-danger, form#registerForm .text-danger {
   background: linear-gradient(135deg, #c49468 0%, #b5845c 100%);
 }
 
+/* Petites touches génériques pour les liens secondaires dans les pages compte */
+.account-body a, .manage-body a {
+  color: #5b3a3a;
+  font-weight: 600;
+}
+
+.account-body a:hover, .manage-body a:hover {
+  color: #c49468;
+}
+
 /* Form Control Enhancements */
 .form-control:focus, .form-select:focus {
   border-color: #d4a574;

@@ -1,10 +1,9 @@
-﻿using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity;
 
 namespace LibraryManagementSystem.Models
 {
     public class ApplicationUser : IdentityUser
     {
-        // On peut ajouter des propriétés personnalisées si besoin
+        // Utilisateur applicatif : on garde la base Identity et on ajoute des proprietes custom si besoin
     }
 }
-

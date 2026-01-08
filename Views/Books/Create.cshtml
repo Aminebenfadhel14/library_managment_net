@@ -1,4 +1,4 @@
-﻿@model LibraryManagementSystem.Models.Book
+@model LibraryManagementSystem.Models.Book
 @{
     ViewData["Title"] = "Ajouter un Livre";
 }
@@ -26,7 +26,8 @@
 
         <div class="mb-3">
             <label asp-for="AuthorId" class="form-label">Auteur</label>
-            <select asp-for="AuthorId" class="form-control" asp-items="@(new SelectList(ViewBag.Authors, "Id", "FullName"))">
+            <!-- Liste des auteurs injectée par le contrôleur -->
+            <select asp-for="AuthorId" class="form-control" asp-items="ViewBag.Authors">
                 <option value="">-- Sélectionner un auteur --</option>
             </select>
             <span asp-validation-for="AuthorId" class="text-danger"></span>
@@ -39,7 +40,7 @@
         </div>
 
         <div class="mb-3">
-            <label asp-for="Language" class="form-label">Language</label>
+            <label asp-for="Language" class="form-label">Langue</label>
             <input asp-for="Language" class="form-control" />
             <span asp-validation-for="Language" class="text-danger"></span>
         </div>

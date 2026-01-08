@@ -127,6 +127,12 @@ namespace LibraryManagementSystem.Controllers
         [HttpPost]
         public async Task<IActionResult> Edit(Loan loan)
         {
+            // On préserve l'utilisateur et la réservation existants pour éviter un FK invalide
+            var existing = await _loanRepo.GetLoanByIdAsync(loan.Id);
+            if (existing == null) return NotFound();
+            loan.UserId = existing.UserId;
+            loan.ReservationId = loan.ReservationId ?? existing.ReservationId;
+
             if (ModelState.IsValid)
             {
                 await _loanRepo.UpdateLoanAsync(loan);

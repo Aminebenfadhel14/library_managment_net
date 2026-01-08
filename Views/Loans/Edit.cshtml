@@ -24,6 +24,8 @@
 <div class="form-card">
     <form asp-action="Edit" method="post">
         <input type="hidden" asp-for="Id" />
+        <input type="hidden" asp-for="UserId" />
+        <input type="hidden" asp-for="ReservationId" />
         <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
 
         <div class="mb-3">

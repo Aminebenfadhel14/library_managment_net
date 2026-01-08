@@ -82,6 +82,13 @@ namespace LibraryManagementSystem.Repositories
             // Detect return and mark book available
             var existing = await _context.Loans.AsNoTracking().FirstOrDefaultAsync(l => l.Id == loan.Id);
 
+            // Evite le conflit de tracking si l'entité est déjà suivie dans le contexte
+            var local = _context.Loans.Local.FirstOrDefault(l => l.Id == loan.Id);
+            if (local != null)
+            {
+                _context.Entry(local).State = EntityState.Detached;
+            }
+
             _context.Loans.Update(loan);
 
             // If ReturnDate now set (and wasn't before), mark book available and process reservations
